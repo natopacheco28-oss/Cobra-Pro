@@ -1,15 +1,14 @@
 @echo off
 setlocal
-where gradle >nul 2>nul
+cd /d "%~dp0"
+echo Compilando Cobra Pro (debug APK)...
+call gradlew.bat assembleDebug
 if errorlevel 1 (
-  echo No se encontro Gradle en PATH. Abre el proyecto desde Android Studio o instala Gradle 8.9.
+  echo.
+  echo ERROR: la compilacion fallo. Revisa el registro de Gradle arriba.
   pause
   exit /b 1
 )
-gradle assembleDebug
-if errorlevel 1 (
-  echo Error al compilar. Revisa el registro de Gradle.
-) else (
-  echo APK: app\build\outputs\apk\debug\app-debug.apk
-)
+echo.
+echo APK generado en: app\build\outputs\apk\debug\app-debug.apk
 pause

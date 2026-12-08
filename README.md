@@ -1,41 +1,35 @@
-# Cobra Pro — proyecto Android
+# Cobra Pro
 
-Aplicación Android independiente para administración de clientes, créditos, cobranza y rutas de campo.
+Aplicación Android independiente para administración de clientes, créditos, cobranza y rutas de campo. Interfaz en Jetpack Compose + Material 3 con el sistema de diseño de la casa (tema claro, paleta azul eléctrico/grafito/dorado), arquitectura MVVM (ViewModel + StateFlow), Room y Navigation Compose.
 
-## Stack
-- Kotlin + Jetpack Compose
-- Material Design 3
-- Room para persistencia local
-- Gradle Kotlin DSL
-- Android Gradle Plugin 8.7.3 / Kotlin 2.0.21
-- Tema claro personalizado basado en la paleta visual solicitada
+## Abrir y compilar
+1. Requisitos: JDK 17, Android SDK (plataforma 35) y Android Studio estable — o usa el Gradle Wrapper incluido.
+2. Abre la carpeta `CobraPro` en Android Studio y deja que Gradle descargue dependencias.
+3. O desde terminal (Windows): `gradlew.bat assembleDebug` · Linux/macOS: `./gradlew assembleDebug`
+4. APK: `app/build/outputs/apk/debug/app-debug.apk` (entrega actual: **Cobra Pro V1.1.0.apk**).
 
-## Abrir el proyecto
-1. Instala Android Studio estable y JDK 17.
-2. Clona este repositorio y abre la carpeta raíz en Android Studio.
-3. Espera a que Gradle descargue las dependencias.
-4. Ejecuta **Build > Build Bundle(s) / APK(s) > Build APK(s)**.
+En Windows también puedes usar `COMPILAR_EN_WINDOWS.bat`.
 
-El flujo de GitHub Actions compila el APK Debug y publica el archivo como artefacto en cada push a `main`.
+## Estado real de esta entrega (V1.1.0)
+Incluye tema Material 3 completo (paleta, tipografía y formas del sistema de diseño), navegación inferior con Navigation Compose, una pantalla por feature bajo `ui/screens/<feature>/` con su propio ViewModel, componentes compartidos (`TopBar`, tarjetas, chips de estado, estados vacíos), iconos de app propios y persistencia Room. Las operaciones de alta (clientes, créditos, cobros, rutas) guardan en Room y muestran confirmación con snackbar.
 
-## Estado de desarrollo — leer antes de usar
-Este repositorio contiene una **base inicial de desarrollo**, no una reproducción completa ni certificada de C.Mex y tampoco una aplicación lista para producción. Incluye tema visual, pantalla principal y módulos iniciales de resumen, clientes, créditos, cobros, rutas y datos locales Room.
+Pendiente de producto (no es una app certificada para dinero real): autenticación y roles, sincronización multi-dispositivo, GPS operativo, amortización/saldo por cuota, mora, reversos, corte de caja, import/export, impresión Bluetooth, notificaciones y pruebas automatizadas. Los módulos de "Más" muestran aviso de "próximamente".
 
-Aún requieren desarrollo y pruebas: autenticación y roles, sincronización segura entre dispositivos, GPS y mapas operativos, asignación y seguimiento completo de rutas, amortización y saldo por cuota, mora, reversos auditables, corte de caja, gastos completos, reportes avanzados, importación/exportación, impresión Bluetooth y notificaciones.
-
-No utilices esta versión para administrar dinero real sin implementar y probar las reglas financieras, transacciones, permisos, seguridad y respaldos.
-
-## Referencia XAPK
-El XAPK de referencia declara C.Mex, paquete `com.cobramex`, versión 5.4.9 (código 165), con APK base y splits de arquitectura, idioma español y densidad mdpi. No contiene el proyecto fuente ni documenta el API privado del proveedor. Cobra Pro se desarrolla independientemente y no reutiliza código ni recursos privados.
+**No es un clon exacto de C.Mex ni una APK lista para producción.** El XAPK de referencia solo permitió confirmar identificador `com.cobramex`, versión 5.4.9 y distribución por splits; no se reutilizó código, marca, datos ni recursos privados.
 
 ## Estructura
-- `app/src/main/java/mx/cobrapro/app/data/`: entidades, DAO y base Room.
-- `app/src/main/java/mx/cobrapro/app/ui/theme/`: colores, tipografía y tema.
-- `app/src/main/java/mx/cobrapro/app/MainActivity.kt`: shell Compose y pantallas iniciales.
-- `.github/workflows/android.yml`: compilación automática.
+- `app/src/main/java/mx/cobrapro/app/data/` — entidades Room, DAO y base de datos.
+- `app/src/main/java/mx/cobrapro/app/ui/theme/` — Color.kt, Theme.kt (AppTheme), Type.kt.
+- `app/src/main/java/mx/cobrapro/app/ui/navigation/` — `Routes.kt` (rutas tipadas) y `NavGraph.kt`.
+- `app/src/main/java/mx/cobrapro/app/ui/components/` — `CobraTopBar`, `MetricCard`, `SimpleRow`, `EmptyState`, `SectionTitle`, `StatusChip`.
+- `app/src/main/java/mx/cobrapro/app/ui/screens/<feature>/` — `<Feature>Screen.kt` + `<Feature>ViewModel.kt` por módulo (dashboard, clients, loans, payments, routes, more).
+- `app/src/main/java/mx/cobrapro/app/ui/util/` — utilidades de formato.
+- `.github/workflows/android.yml` — CI en GitHub Actions (compila el APK debug en cada push).
+- `gradle/wrapper/` — Gradle Wrapper 8.9 (no requiere Gradle instalado).
 
-## Agente de programación
-Consulta [PROMPT_PARA_AGENTE_LOCAL.md](PROMPT_PARA_AGENTE_LOCAL.md) para las prioridades y reglas que debe seguir un agente local.
-
-## Licencia
-Todos los derechos reservados. Uso y modificación por el propietario del repositorio.
+## Decisiones importantes antes de producción
+- Configurar backend seguro y autenticación real para sincronizar múltiples dispositivos.
+- Definir tasas, periodicidad, calendario y reglas legales de crédito; la fórmula de interés actual es una aproximación simple sobre capital.
+- Implementar transacciones y saldo por cuota antes de usar dinero real.
+- Incorporar consentimiento, cifrado, políticas de privacidad y control de acceso para datos personales y ubicación.
+- Probar en dispositivos físicos, impresoras y condiciones de conectividad reales.
