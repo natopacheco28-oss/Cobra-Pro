@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Fotos de clientes y fachadas, guardadas en filesDir/photos/ -->
+    <files-path name="client_photos" path="photos/" />
+</paths>

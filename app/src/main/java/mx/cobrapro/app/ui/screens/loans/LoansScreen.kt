@@ -46,7 +46,7 @@ import mx.cobrapro.app.ui.components.StatusChip
 import mx.cobrapro.app.ui.components.loanStatusTone
 import mx.cobrapro.app.ui.util.formatMoney
 
-private val FREQUENCIES = listOf("SEMANAL", "QUINCENAL", "MENSUAL")
+private val FREQUENCIES = listOf("DIARIO", "SEMANAL", "QUINCENAL", "MENSUAL")
 
 @Composable
 fun LoansScreen(

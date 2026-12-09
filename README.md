@@ -6,12 +6,14 @@ Aplicación Android independiente para administración de clientes, créditos, c
 1. Requisitos: JDK 17, Android SDK (plataforma 35) y Android Studio estable — o usa el Gradle Wrapper incluido.
 2. Abre la carpeta `CobraPro` en Android Studio y deja que Gradle descargue dependencias.
 3. O desde terminal (Windows): `gradlew.bat assembleDebug` · Linux/macOS: `./gradlew assembleDebug`
-4. APK: `app/build/outputs/apk/debug/app-debug.apk` (entrega actual: **Cobra Pro V1.1.0.apk**).
+4. APK: `app/build/outputs/apk/debug/app-debug.apk` (entrega actual: **Cobra Pro V1.2.0.apk**).
 
 En Windows también puedes usar `COMPILAR_EN_WINDOWS.bat`.
 
-## Estado real de esta entrega (V1.1.0)
+## Estado real de esta entrega (V1.2.0)
 Incluye tema Material 3 completo (paleta, tipografía y formas del sistema de diseño), navegación inferior con Navigation Compose, una pantalla por feature bajo `ui/screens/<feature>/` con su propio ViewModel, componentes compartidos (`TopBar`, tarjetas, chips de estado, estados vacíos), iconos de app propios y persistencia Room. Las operaciones de alta (clientes, créditos, cobros, rutas) guardan en Room y muestran confirmación con snackbar.
+
+Módulo de clientes completo: ficha con foto de perfil y foto de la casa (cámara o galería, copiadas al almacenamiento privado de la app), dirección con referencias, latitud/longitud con botón **"Obtener ubicación GPS actual"** (permiso de ubicación + GPS activado) y consulta manual de coordenadas; en la lista cada cliente tiene su botón **"Ver en mapa"** que abre Google Maps u otra app de mapas instalada (sin API de pago; si no hay app de mapas abre Google Maps en el navegador). Edición de clientes y migración Room 1 → 2 automática (los datos previos se conservan). Los créditos admiten cobro diario, semanal, quincenal y mensual.
 
 Pendiente de producto (no es una app certificada para dinero real): autenticación y roles, sincronización multi-dispositivo, GPS operativo, amortización/saldo por cuota, mora, reversos, corte de caja, import/export, impresión Bluetooth, notificaciones y pruebas automatizadas. Los módulos de "Más" muestran aviso de "próximamente".
 

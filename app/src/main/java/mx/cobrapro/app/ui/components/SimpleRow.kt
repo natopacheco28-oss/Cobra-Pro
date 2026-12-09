@@ -31,7 +31,8 @@ fun SimpleRow(
     icon: ImageVector,
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
-    trailing: @Composable (RowScope.() -> Unit)? = null
+    trailing: @Composable (RowScope.() -> Unit)? = null,
+    leading: (@Composable () -> Unit)? = null
 ) {
     val clickable = onClick?.let { Modifier.clickable(onClick = it) } ?: Modifier
     Card(
@@ -42,7 +43,11 @@ fun SimpleRow(
             Modifier.fillMaxWidth().padding(14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
+            if (leading != null) {
+                leading()
+            } else {
+                Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
+            }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
