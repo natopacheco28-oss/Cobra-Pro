@@ -43,27 +43,32 @@ private fun CobraAppShell() {
 
     val backStackEntry = navController.currentBackStackEntryAsState().value
     val currentRoute = backStackEntry?.destination?.route
+    val isDetailRoute = currentRoute?.startsWith("credito/") == true
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             CobraTopBar(
-                title = "Cobra Pro",
-                onSettings = { navigateToTab(navController, Routes.Mas.route) }
+                title = if (isDetailRoute) "Detalle de crédito" else "Cobra Pro",
+                canNavigateBack = isDetailRoute,
+                onNavigateBack = { navController.popBackStack() },
+                onSettings = if (isDetailRoute) null else ({ navigateToTab(navController, Routes.Mas.route) })
             )
         },
         bottomBar = {
-            NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
-                Routes.bottomBar.forEach { destination ->
-                    NavigationBarItem(
-                        selected = currentRoute == destination.route,
-                        onClick = { navigateToTab(navController, destination.route) },
-                        icon = {
-                            Icon(destination.icon!!, contentDescription = destination.label)
-                        },
-                        label = { Text(destination.label) }
-                    )
+            if (!isDetailRoute) {
+                NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+                    Routes.bottomBar.forEach { destination ->
+                        NavigationBarItem(
+                            selected = currentRoute == destination.route,
+                            onClick = { navigateToTab(navController, destination.route) },
+                            icon = {
+                                Icon(destination.icon!!, contentDescription = destination.label)
+                            },
+                            label = { Text(destination.label) }
+                        )
+                    }
                 }
             }
         },

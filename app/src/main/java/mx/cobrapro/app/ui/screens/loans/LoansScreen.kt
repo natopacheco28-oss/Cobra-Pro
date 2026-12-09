@@ -12,6 +12,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
@@ -24,7 +26,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,23 +35,30 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ChevronRight
 import kotlinx.coroutines.launch
+import mx.cobrapro.app.data.Client
+import mx.cobrapro.app.ui.components.ClientPhotoPicker
 import mx.cobrapro.app.ui.components.EmptyState
+import mx.cobrapro.app.ui.components.LocationPicker
 import mx.cobrapro.app.ui.components.SimpleRow
 import mx.cobrapro.app.ui.components.StatusChip
 import mx.cobrapro.app.ui.components.loanStatusTone
 import mx.cobrapro.app.ui.util.formatMoney
+import java.util.Locale
 
 private val FREQUENCIES = listOf("DIARIO", "SEMANAL", "QUINCENAL", "MENSUAL")
 
 @Composable
 fun LoansScreen(
     onNotify: (String) -> Unit,
+    onOpenLoan: (Long) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: LoansViewModel = viewModel()
 ) {
@@ -61,7 +69,7 @@ fun LoansScreen(
     Box(modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
             Text("Préstamos y créditos", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.padding(top = 20.dp))
-            Text("Control de capital, intereses y plazos", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+            Text("Toca un crédito para ver su detalle", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
             if (state.loans.isEmpty()) {
                 EmptyState(
                     title = "No hay créditos registrados",
@@ -81,7 +89,13 @@ fun LoansScreen(
                             subtitle = "${formatMoney(loan.total)} · ${loan.installments} pagos · ${loan.frequency}",
                             detail = "Capital ${formatMoney(loan.principal)} · Interés ${loan.interestPercent}%",
                             icon = Icons.Default.AccountBalance,
-                            trailing = { StatusChip(loan.status, loanStatusTone(loan.status)) }
+                            onClick = { onOpenLoan(loan.id) },
+                            trailing = {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    StatusChip(loan.status, loanStatusTone(loan.status))
+                                    Icon(Icons.Default.ChevronRight, contentDescription = "Ver detalle", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            }
                         )
                     }
                 }
@@ -100,10 +114,12 @@ fun LoansScreen(
 
     if (showDialog) {
         LoanDialog(
-            clientNames = state.clients.map { it.id to it.name },
+            clients = state.clients,
             onDismiss = { showDialog = false },
-            onSave = { clientId, principal, interest, installments, frequency ->
+            onNotify = onNotify,
+            onSave = { clientId, principal, interest, installments, frequency, clientUpdate ->
                 scope.launch {
+                    if (clientUpdate != null) viewModel.updateClient(clientUpdate)
                     val ok = viewModel.addLoan(clientId, principal, interest, installments, frequency)
                     onNotify(if (ok) "Crédito guardado" else "Revisa los datos del crédito")
                     if (ok) showDialog = false
@@ -116,17 +132,26 @@ fun LoansScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun LoanDialog(
-    clientNames: List<Pair<Long, String>>,
+    clients: List<Client>,
     onDismiss: () -> Unit,
-    onSave: (clientId: Long, principal: Double, interest: Double, installments: Int, frequency: String) -> Unit
+    onNotify: (String) -> Unit,
+    onSave: (clientId: Long, principal: Double, interest: Double, installments: Int, frequency: String, clientUpdate: Client?) -> Unit
 ) {
     var amount by remember { mutableStateOf("") }
     var interest by remember { mutableStateOf("10") }
     var count by remember { mutableStateOf("12") }
-    var clientId by remember { mutableStateOf(clientNames.firstOrNull()?.first ?: 0L) }
+    var clientId by remember { mutableStateOf(clients.firstOrNull()?.id ?: 0L) }
     var frequency by remember { mutableStateOf("SEMANAL") }
     var freqExpanded by remember { mutableStateOf(false) }
     var triedToSave by remember { mutableStateOf(false) }
+
+    val client = clients.firstOrNull { it.id == clientId }
+
+    // Datos del solicitante que se capturan junto con el crédito
+    var fotoCliente by remember(clientId) { mutableStateOf(client?.fotoClienteUri) }
+    var fotoCasa by remember(clientId) { mutableStateOf(client?.fotoCasaUri) }
+    var latText by remember(clientId) { mutableStateOf(client?.latitud?.let { "%.6f".format(Locale.US, it) } ?: "") }
+    var lngText by remember(clientId) { mutableStateOf(client?.longitud?.let { "%.6f".format(Locale.US, it) } ?: "") }
 
     val amountValue = amount.toDoubleOrNull()
     val interestValue = interest.toDoubleOrNull()
@@ -134,34 +159,59 @@ private fun LoanDialog(
     val amountInvalid = triedToSave && (amountValue == null || amountValue <= 0.0)
     val interestInvalid = triedToSave && (interestValue == null || interestValue < 0.0)
     val countInvalid = triedToSave && (countValue == null || countValue <= 0)
+    val latValue = latText.trim().replace(',', '.').toDoubleOrNull()
+    val lngValue = lngText.trim().replace(',', '.').toDoubleOrNull()
+    val latInvalid = triedToSave && latText.isNotBlank() && (latValue == null || latValue < -90.0 || latValue > 90.0)
+    val lngInvalid = triedToSave && lngText.isNotBlank() && (lngValue == null || lngValue < -180.0 || lngValue > 180.0)
     val formValid = clientId > 0 && amountValue != null && amountValue > 0 &&
-        interestValue != null && interestValue >= 0 && countValue != null && countValue > 0
+        interestValue != null && interestValue >= 0 && countValue != null && countValue > 0 &&
+        !latInvalid && !lngInvalid &&
+        (latText.isBlank() || latValue != null) && (lngText.isBlank() || lngValue != null)
 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Nuevo crédito") },
         text = {
             Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()).widthIn(max = 420.dp),
+                modifier = Modifier.verticalScroll(rememberScrollState()).widthIn(max = 480.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                if (clientNames.isEmpty()) {
+                if (clients.isEmpty()) {
                     Text(
                         "Primero registra un cliente en la pestaña Clientes.",
                         color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.bodyMedium
                     )
                 } else {
-                    Text("Cliente", style = MaterialTheme.typography.labelLarge)
-                    clientNames.forEach { (id, name) ->
+                    Text("Cliente que solicita el crédito", style = MaterialTheme.typography.labelLarge)
+                    clients.forEach { c ->
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.clickable { clientId = id }
+                            modifier = Modifier.clickable { clientId = c.id }
                         ) {
-                            RadioButton(selected = clientId == id, onClick = { clientId = id })
-                            Text(name, style = MaterialTheme.typography.bodyMedium)
+                            RadioButton(selected = clientId == c.id, onClick = { clientId = c.id })
+                            Text(c.name, style = MaterialTheme.typography.bodyMedium)
                         }
                     }
+
+                    // Foto del solicitante, foto de su casa y ubicación exacta
+                    Text("Datos del solicitante", style = MaterialTheme.typography.labelLarge)
+                    ClientPhotoPicker(
+                        fotoCliente = fotoCliente,
+                        fotoCasa = fotoCasa,
+                        onClienteChange = { fotoCliente = it },
+                        onCasaChange = { fotoCasa = it },
+                        onNotify = onNotify
+                    )
+                    LocationPicker(
+                        latText = latText,
+                        lngText = lngText,
+                        onLatChange = { latText = it },
+                        onLngChange = { lngText = it },
+                        latError = latInvalid,
+                        lngError = lngInvalid,
+                        onNotify = onNotify
+                    )
                 }
                 OutlinedTextField(
                     value = amount,
@@ -219,9 +269,22 @@ private fun LoanDialog(
         confirmButton = {
             TextButton(onClick = {
                 triedToSave = true
-                if (formValid) {
-                    onSave(clientId, amountValue!!, interestValue!!, countValue!!, frequency)
-                }
+                if (!formValid) return@TextButton
+                // Si cambió algo del expediente del solicitante, se actualiza el cliente
+                val origLat = client?.latitud?.let { "%.6f".format(Locale.US, it) } ?: ""
+                val origLng = client?.longitud?.let { "%.6f".format(Locale.US, it) } ?: ""
+                val clientUpdate = client?.takeIf {
+                    fotoCliente != it.fotoClienteUri ||
+                        fotoCasa != it.fotoCasaUri ||
+                        latText.trim() != origLat ||
+                        lngText.trim() != origLng
+                }?.copy(
+                    fotoClienteUri = fotoCliente,
+                    fotoCasaUri = fotoCasa,
+                    latitud = if (latText.isBlank()) null else latText.trim().replace(',', '.').toDoubleOrNull(),
+                    longitud = if (lngText.isBlank()) null else lngText.trim().replace(',', '.').toDoubleOrNull()
+                )
+                onSave(clientId, amountValue!!, interestValue!!, countValue!!, frequency, clientUpdate)
             }) { Text("Guardar") }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancelar") } }

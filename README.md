@@ -6,11 +6,14 @@ Aplicación Android independiente para administración de clientes, créditos, c
 1. Requisitos: JDK 17, Android SDK (plataforma 35) y Android Studio estable — o usa el Gradle Wrapper incluido.
 2. Abre la carpeta `CobraPro` en Android Studio y deja que Gradle descargue dependencias.
 3. O desde terminal (Windows): `gradlew.bat assembleDebug` · Linux/macOS: `./gradlew assembleDebug`
-4. APK: `app/build/outputs/apk/debug/app-debug.apk` (entrega actual: **Cobra Pro V1.2.0.apk**).
+4. APK: `app/build/outputs/apk/debug/app-debug.apk` (entrega actual: **Cobra Pro V1.3.0.apk**).
 
 En Windows también puedes usar `COMPILAR_EN_WINDOWS.bat`.
 
-## Estado real de esta entrega (V1.2.0)
+## Estado real de esta entrega (V1.3.0)
+Nuevo: **detalle de crédito** (toca un crédito en la lista): resumen (capital, interés, total, cuota estimada, frecuencia, nº de pagos, fecha de inicio, estado), barra de avance de cobro, expediente fotográfico del solicitante (foto de cliente y de casa, con visor a pantalla completa), **historial de pagos** (vacío si aún no hay abonos), calendario estimado de cuotas y registro de abono directo desde el detalle. Al **registrar un crédito** se puede capturar en el momento: foto del solicitante, foto de su casa y ubicación GPS exacta (además de datos del crédito); todo eso se guarda en el expediente del cliente y se puede consultar después en el mapa y en el detalle del crédito. La barra superior muestra botón de regreso en el detalle.
+
+## Entrega anterior (V1.2.0)
 Incluye tema Material 3 completo (paleta, tipografía y formas del sistema de diseño), navegación inferior con Navigation Compose, una pantalla por feature bajo `ui/screens/<feature>/` con su propio ViewModel, componentes compartidos (`TopBar`, tarjetas, chips de estado, estados vacíos), iconos de app propios y persistencia Room. Las operaciones de alta (clientes, créditos, cobros, rutas) guardan en Room y muestran confirmación con snackbar.
 
 Módulo de clientes completo: ficha con foto de perfil y foto de la casa (cámara o galería, copiadas al almacenamiento privado de la app), dirección con referencias, latitud/longitud con botón **"Obtener ubicación GPS actual"** (permiso de ubicación + GPS activado) y consulta manual de coordenadas; en la lista cada cliente tiene su botón **"Ver en mapa"** que abre Google Maps u otra app de mapas instalada (sin API de pago; si no hay app de mapas abre Google Maps en el navegador). Edición de clientes y migración Room 1 → 2 automática (los datos previos se conservan). Los créditos admiten cobro diario, semanal, quincenal y mensual.

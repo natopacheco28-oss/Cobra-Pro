@@ -23,6 +23,11 @@ class LoansViewModel(app: Application) : AndroidViewModel(app) {
         LoansUiState(loans = loans, clients = clients)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LoansUiState())
 
+    /** Actualiza los datos del cliente (fotos, GPS, dirección) desde el registro del crédito. */
+    suspend fun updateClient(client: Client) {
+        dao.updateClient(client)
+    }
+
     /** Alta de crédito. Devuelve true si se guardó. */
     suspend fun addLoan(clientId: Long, principal: Double, interestPercent: Double, installments: Int, frequency: String): Boolean {
         if (clientId <= 0 || principal <= 0.0 || interestPercent < 0.0 || installments <= 0) return false

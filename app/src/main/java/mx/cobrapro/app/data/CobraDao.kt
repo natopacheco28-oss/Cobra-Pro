@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.Flow
  @Query("SELECT * FROM loans ORDER BY startDate DESC") fun loans():Flow<List<Loan>>
  @Insert suspend fun insertLoan(item:Loan):Long
  @Query("SELECT * FROM payments ORDER BY paidAt DESC") fun payments():Flow<List<Payment>>
+ @Query("SELECT * FROM payments WHERE loanId=:loanId ORDER BY paidAt DESC") fun paymentsForLoan(loanId:Long):Flow<List<Payment>>
  @Insert suspend fun insertPayment(item:Payment):Long
  @Query("SELECT * FROM collection_routes ORDER BY name") fun routes():Flow<List<CollectionRoute>>
  @Insert suspend fun insertRoute(item:CollectionRoute):Long

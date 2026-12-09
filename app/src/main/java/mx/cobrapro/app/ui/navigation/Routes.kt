@@ -17,6 +17,10 @@ sealed class Routes(val route: String, val label: String, val icon: ImageVector?
     data object Cobros : Routes("cobros", "Cobros", Icons.Default.Payments)
     data object Rutas : Routes("rutas", "Rutas", Icons.Default.Route)
     data object Mas : Routes("mas", "Más", Icons.Default.MoreHoriz)
+    data object CreditoDetalle : Routes("credito/{loanId}", "Detalle de crédito") {
+        const val ARG_LOAN_ID = "loanId"
+        fun create(loanId: Long) = "credito/$loanId"
+    }
 
     companion object {
         /** Destinos visibles en la barra de navegación inferior, en orden. */
