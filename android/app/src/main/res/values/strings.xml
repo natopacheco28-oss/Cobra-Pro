@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Cobra Pro</string>
+    <string name="title_activity_main">Cobra Pro</string>
+    <string name="package_name">mx.cobrapro.app</string>
+    <string name="custom_url_scheme">mx.cobrapro.app</string>
+</resources>
